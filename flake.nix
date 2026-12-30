@@ -1,5 +1,5 @@
 {
-  description = "C + CMake project";
+  description = "C + CMake project template";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -20,7 +20,7 @@
     '';
   in {
     packages.${system}.default = pkgs.stdenv.mkDerivation {
-      pname = "my-c-app";
+      pname = "cproj";
       version = "0.1.0";
       src = ./.;
 
