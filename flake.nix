@@ -30,11 +30,9 @@
         pkg-config
       ];
 
-      buildInputs = with pkgs; [];
-
-      postInstall = ''
-        cp compile_commands.json $out/
-      '';
+      cmakeFlags = [
+        # "-DENABLE_TESTS=ON"
+      ];
     };
 
     devShells.${system}.default = pkgs.mkShell {
@@ -46,6 +44,9 @@
 
       shellHook = ''
         ln -sf ${clangFormatConfig} .clang-format
+        if [ ! -f build/compile_commands.json ]; then
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+        fi
       '';
     };
   };

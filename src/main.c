@@ -1,5 +1,6 @@
 #include <stdbool.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include <stdio.h>
 
 typedef int8_t i8;
@@ -18,16 +19,7 @@ typedef i32 b32;
 typedef float f32;
 typedef double f64;
 
-typedef struct {
-  f32 x;
-  f32 y;
-} vec2f;
-
 int main(void) {
-  vec2f v = {
-      .x = 1,
-      .y = 2,
-  };
-  printf("Hello World!\n");
+    printf("Hello World\n");
   return 0;
 }

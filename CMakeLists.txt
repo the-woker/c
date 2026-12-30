@@ -5,8 +5,10 @@ set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-add_executable(${PROJECT_NAME} src/main.c)
+file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS "src/*.c")
+add_executable(${PROJECT_NAME} ${SOURCES})
+
+target_include_directories(${PROJECT_NAME} PRIVATE include)
 target_compile_options(${PROJECT_NAME} PRIVATE -Wall -Wextra -Wpedantic)
 
-# Required so `nix build` knows where to put the binary
 install(TARGETS ${PROJECT_NAME} DESTINATION bin)
