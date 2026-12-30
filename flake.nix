@@ -20,7 +20,7 @@
     '';
   in {
     packages.${system}.default = pkgs.stdenv.mkDerivation {
-      pname = "cproj";
+      pname = "c";
       version = "0.1.0";
       src = ./.;
 

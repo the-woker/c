@@ -34,7 +34,7 @@ int main(int argc, char **argv) {
                     "'-', or '_'\n");
     return 1;
   }
-  flake = fopen("tmp/flake.nix", "w");
+  flake = fopen("flake.nix", "w");
   if (flake == NULL) {
     printf("Failed to open flake.nix\n");
     return 1;
@@ -89,7 +89,7 @@ int main(int argc, char **argv) {
   fclose(flake);
 
   FILE *clangd;
-  clangd = fopen("tmp/.clangd", "w");
+  clangd = fopen(".clangd", "w");
   if (clangd == NULL) {
     printf("Failed to open .clangd\n");
     return 1;
@@ -98,7 +98,7 @@ int main(int argc, char **argv) {
   fclose(clangd);
 
   FILE *cmakelists;
-  cmakelists = fopen("tmp/CMakeLists.txt", "w");
+  cmakelists = fopen("CMakeLists.txt", "w");
   if (cmakelists == NULL) {
     printf("Failed to open CMakeLists.txt\n");
     return 1;
@@ -119,7 +119,7 @@ int main(int argc, char **argv) {
   fclose(cmakelists);
 
   FILE *gitignore;
-  gitignore = fopen("tmp/.gitignore", "w");
+  gitignore = fopen(".gitignore", "w");
   if (gitignore == NULL) {
     printf("Failed to open .gitignore\n");
     return 1;
