@@ -109,7 +109,7 @@ int main(int argc, char **argv) {
           "set(CMAKE_C_STANDARD 17)\n"
           "set(CMAKE_C_STANDARD_REQUIRED ON)\n"
           "set(CMAKE_EXPORT_COMPILE_COMMANDS ON)\n\n"
-          "file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS \"src/*.c\")"
+          "file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS \"src/*.c\"\n)"
           "add_executable(${PROJECT_NAME} ${SOURCES})\n\n"
           "target_include_directories(${PROJECT_NAME} PRIVATE include)\n"
           "target_compile_options(${PROJECT_NAME} PRIVATE -Wall -Wextra "
