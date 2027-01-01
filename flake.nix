@@ -32,6 +32,7 @@
 
       cmakeFlags = [
         "-DGIT_BIN=${pkgs.git}/bin/git"
+        "-DDIRENV_BIN=${pkgs.direnv}/bin/direnv"
         # "-DENABLE_TESTS=ON"
       ];
     };

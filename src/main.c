@@ -15,6 +15,11 @@
   "/run/current-system/sw/bin/git" // Fallback if compiled outside Nix
 #endif
 
+#ifndef DIRENV_BIN
+#define DIRENV_BIN                                                             \
+  "/run/current-system/sw/bin/direnv" // Fallback if compiled outside Nix
+#endif
+
 extern char **environ;
 
 FILE *openFile(const char *filename) {
@@ -30,6 +35,18 @@ FILE *openFile(const char *filename) {
 int run_git(char *const git_argv[]) {
   pid_t pid;
   int status = posix_spawn(&pid, GIT_BIN, NULL, NULL, git_argv, environ);
+  if (status != 0) {
+    perror("posix_spawn failed");
+    return -1;
+  }
+
+  waitpid(pid, &status, 0);
+  return WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+}
+
+int run_direnv(char *const direnv_argv[]) {
+  pid_t pid;
+  int status = posix_spawn(&pid, DIRENV_BIN, NULL, NULL, direnv_argv, environ);
   if (status != 0) {
     perror("posix_spawn failed");
     return -1;
@@ -185,6 +202,11 @@ int main(int argc, char **argv) {
   if (init_and_track_repo() != 0) {
     perror("Failed to run git init and/or git add .");
     return 1;
+  }
+
+  char *direnv_argv[] = {"direnv", "allow", NULL};
+  if (run_direnv(direnv_argv) != 0) {
+    return -1;
   }
 
   return 0;
