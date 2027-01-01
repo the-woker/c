@@ -8,6 +8,7 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <sys/wait.h>
+#include <unistd.h>
 
 #ifndef GIT_BIN
 #define GIT_BIN                                                                \
@@ -79,6 +80,15 @@ int main(int argc, char **argv) {
   if (!is_valid_project_name(project_name)) {
     fprintf(stderr, "Error: Project name must only contain letters, numbers, "
                     "'-', or '_'\n");
+    return 1;
+  }
+  if (mkdir(project_name, 0755) != 0) {
+    perror("Failed to create project directory");
+    return 1;
+  }
+
+  if (chdir(project_name) != 0) {
+    perror("Failed to enter project directory");
     return 1;
   }
   flake = openFile("flake.nix");
