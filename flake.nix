@@ -24,6 +24,9 @@
       version = "0.1.0";
       src = ./.;
 
+      cmakeBuildType = "Debug";
+      dontStrip = true;
+      hardeningDisable = ["fortify"];
       nativeBuildInputs = with pkgs; [
         cmake
         ninja
