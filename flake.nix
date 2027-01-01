@@ -31,6 +31,7 @@
       ];
 
       cmakeFlags = [
+        "-DGIT_BIN=${pkgs.git}/bin/git"
         # "-DENABLE_TESTS=ON"
       ];
     };
@@ -45,7 +46,7 @@
       shellHook = ''
         ln -sf ${clangFormatConfig} .clang-format
         if [ ! -f build/compile_commands.json ]; then
-          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DGIT_BIN=${pkgs.git}/bin/git
         fi
       '';
     };

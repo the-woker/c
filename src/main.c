@@ -1,9 +1,56 @@
 #include <ctype.h>
+#include <errno.h>
+#include <spawn.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <sys/wait.h>
 
+#ifndef GIT_BIN
+#define GIT_BIN                                                                \
+  "/run/current-system/sw/bin/git" // Fallback if compiled outside Nix
+#endif
+
+extern char **environ;
+
+FILE *openFile(const char *filename) {
+
+  FILE *file = fopen(filename, "w");
+  if (file == NULL) {
+    printf("Failed to open %s\n", filename);
+    exit(1);
+  }
+  return file;
+}
+
+int run_git(char *const git_argv[]) {
+  pid_t pid;
+  int status = posix_spawn(&pid, GIT_BIN, NULL, NULL, git_argv, environ);
+  if (status != 0) {
+    perror("posix_spawn failed");
+    return -1;
+  }
+
+  waitpid(pid, &status, 0);
+  return WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+}
+
+int init_and_track_repo(void) {
+  char *init_argv[] = {"git", "init", NULL};
+  if (run_git(init_argv) != 0) {
+    return -1;
+  }
+
+  char *add_argv[] = {"git", "add", ".", NULL};
+  if (run_git(add_argv) != 0) {
+    return -1;
+  }
+
+  return 0;
+}
 bool is_valid_project_name(const char *name) {
   if (name == NULL || name[0] == '\0' || name[0] == '-' || strlen(name) > 64) {
     return false;
@@ -34,11 +81,7 @@ int main(int argc, char **argv) {
                     "'-', or '_'\n");
     return 1;
   }
-  flake = fopen("flake.nix", "w");
-  if (flake == NULL) {
-    printf("Failed to open flake.nix\n");
-    return 1;
-  }
+  flake = openFile("flake.nix");
   fprintf(flake,
           "{\n"
           "  description = \"C + CMake Project\";\n"
@@ -88,21 +131,11 @@ int main(int argc, char **argv) {
           project_name);
   fclose(flake);
 
-  FILE *clangd;
-  clangd = fopen(".clangd", "w");
-  if (clangd == NULL) {
-    printf("Failed to open .clangd\n");
-    return 1;
-  }
+  FILE *clangd = openFile(".clangd");
   fprintf(clangd, "CompileFlags:\n  CompilationDatabase: build");
   fclose(clangd);
 
-  FILE *cmakelists;
-  cmakelists = fopen("CMakeLists.txt", "w");
-  if (cmakelists == NULL) {
-    printf("Failed to open CMakeLists.txt\n");
-    return 1;
-  }
+  FILE *cmakelists = openFile("CMakeLists.txt");
   fprintf(cmakelists,
           "cmake_minimum_required(VERSION 3.20)\n"
           "project(%s VERSION 0.1.0 LANGUAGES C)\n\n"
@@ -118,15 +151,31 @@ int main(int argc, char **argv) {
           project_name);
   fclose(cmakelists);
 
-  FILE *gitignore;
-  gitignore = fopen(".gitignore", "w");
-  if (gitignore == NULL) {
-    printf("Failed to open .gitignore\n");
-    return 1;
-  }
+  FILE *gitignore = openFile(".gitignore");
   fprintf(gitignore, "/build/\n"
                      "/result/\n"
                      "/.direnv/");
   fclose(gitignore);
+
+  FILE *envrc = openFile(".envrc");
+  fprintf(envrc, "use flake");
+  fclose(envrc);
+
+  if (mkdir("src", 0755) != 0 && errno != EEXIST) {
+    perror("mkdir failed");
+    return 1;
+  }
+  FILE *mainc = openFile("src/main.c");
+  fprintf(mainc, "#include <stdio.h>\n\n"
+                 "int main(void){\n"
+                 "  printf(\"Hello World!\");\n"
+                 "  return 0;\n"
+                 "}");
+  fclose(mainc);
+  if (init_and_track_repo() != 0) {
+    perror("Failed to run git init and/or git add .");
+    return 1;
+  }
+
   return 0;
 }
